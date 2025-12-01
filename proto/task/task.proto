@@ -1,0 +1,138 @@
+syntax = "proto3";
+
+option go_package = "grpc-task-service/pkg/pb";
+
+package task;
+
+enum TaskStatus {
+    TASK_STATUS_UNSPECIFIED = 0;
+    TASK_STATUS_PENDING = 1;  
+    TASK_STATUS_IN_PROGRESS = 2;
+    TASK_STATUS_COMPLETED = 3;
+    TASK_STATUS_FAILED = 4; 
+}
+
+message Task{
+    string id = 1;
+    string title = 2; 
+    string description = 3;        
+    TaskStatus status = 4;         
+    int64 created_at = 5;        
+    int64 updated_at = 6; 
+    repeated string tags = 7;
+    string assigned_to = 8; 
+}
+
+message CreateTaskRequest {
+  string title = 1;
+  string description = 2;
+  repeated string tags = 3;
+}
+
+message CreateTaskResponse {
+    Task task = 1;  
+}  
+
+message GetTaskRequest {
+  string id = 1;
+}
+
+message GetTaskResponse {
+  Task task = 1;
+}
+
+message UpdateTaskRequest {
+  string id = 1;
+  string title = 2;
+  string description = 3;
+  TaskStatus status = 4;
+  repeated string tags = 5;
+}
+
+message UpdateTaskResponse {
+  Task task = 1;
+}
+
+message DeleteTaskRequest {
+  string id = 1;
+}
+
+message DeleteTaskResponse {
+  bool success = 1;
+}
+
+message ListTasksRequest {
+  TaskStatus status = 1;          
+  int32 limit = 2;              
+}
+
+message ListTasksResponse {
+  repeated Task tasks = 1;      
+  int32 total = 2;               
+}
+
+message WatchTasksRequest {
+  TaskStatus status = 1;         
+}
+
+message WatchTasksResponse {
+  enum EventType {
+    EVENT_TYPE_UNSPECIFIED = 0;
+    EVENT_TYPE_CREATED = 1;      
+    EVENT_TYPE_UPDATED = 2;     
+    EVENT_TYPE_DELETED = 3;       
+  }
+  
+  EventType event_type = 1;
+  Task task = 2;
+  int64 timestamp = 3;
+}
+
+message CreateTasksStreamRequest {
+  string title = 1;
+  string description = 2;
+  repeated string tags = 3;
+}
+
+message CreateTasksStreamResponse {
+  int32 created_count = 1;        
+  repeated string task_ids = 2;   
+}
+
+message TaskChatRequest {
+  string task_id = 1;
+  string user_id = 2;
+  string message = 3;
+}
+
+message TaskChatResponse {
+  string user_id = 1;
+  string message = 2;
+  int64 timestamp = 3;
+}
+
+message ProcessTaskRequest {
+  string task_id = 1;
+  string operation = 2;          
+}
+
+message ProcessTaskResponse {
+  int32 progress = 1;             
+  string status_message = 2;      
+  bool completed = 3;          
+}
+
+service TaskService {
+    rpc CreateTask(CreateTaskRequest) returns (CreateTaskResponse);
+    rpc GetTask(GetTaskRequest) returns (GetTaskResponse);
+    rpc UpdateTask(UpdateTaskRequest) returns (UpdateTaskResponse);
+    rpc DeleteTask(DeleteTaskRequest) returns (DeleteTaskResponse);
+    rpc ListTasks(ListTasksRequest) returns (ListTasksResponse);
+
+    rpc WatchTasks(WatchTasksRequest) returns (stream WatchTasksResponse);
+    rpc ProcessTask(ProcessTaskRequest) returns (stream ProcessTaskResponse);
+
+    rpc CreateTasksStream(stream CreateTasksStreamRequest) returns (CreateTasksStreamResponse);
+
+    rpc TaskChat(stream TaskChatRequest) returns (stream TaskChatResponse);
+}
